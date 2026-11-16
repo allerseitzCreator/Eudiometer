@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Eudiometer-Versuch – erstellt von Markus Seitz</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#18202e;--mu:#5a6578;--bd:#d3dae5;--H:#e12d2d;--O:#2364d8;--ac:#0b6e99;--ok:#1b8a3e;--bad:#c62828;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151d;--card:#1a212c;--tx:#e8edf5;--mu:#9aa7ba;--bd:#2f3a4a;--H:#ff6b6b;--O:#6ea2ff;--ac:#4fc3f7;--ok:#5fd37f;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151d;--card:#1a212c;--tx:#e8edf5;--mu:#9aa7ba;--bd:#2f3a4a;--H:#ff6b6b;--O:#6ea2ff;--ac:#4fc3f7;--ok:#5fd37f;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px}
+h1{margin:0 0 10px;font-size:1.5rem}
+h2{margin:0 0 6px;font-size:1.1rem;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:inherit;padding:9px 13px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;min-height:42px}
+button:hover:not(:disabled){border-color:var(--ac)}
+button:disabled{opacity:.4;cursor:default}
+.bh{border-color:var(--H);color:var(--H);font-weight:600}.bo{border-color:var(--O);color:var(--O);font-weight:600}
+.go{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+svg,canvas{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.info{margin:8px 0;font-weight:600}
+.guess{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;font-size:.95rem}
+.msg{min-height:3em;margin:8px 0}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:.9rem;color:var(--mu);justify-content:center}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:center}
+th{background:var(--bg)}.h{color:var(--H);font-weight:600}.o{color:var(--O);font-weight:600}
+.wrap{overflow-x:auto}
+input[type=number],select{font:inherit;padding:6px 8px;border-radius:8px;border:2px solid var(--ac);background:var(--card);color:var(--tx);min-height:40px}
+#hint{color:var(--mu);font-size:.95rem}
+.guess{align-items:center}
+/* Arbeitsbereich: alles nach der Anleitung passt auf einen Bildschirm */
+#ws{display:flex;flex-direction:column;gap:12px}
+#ws .bar{margin:0}#ws footer{margin:0!important;font-size:.8rem}
+#stat{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}#stat>*{margin:0}
+#bot{display:grid;grid-template-columns:1fr;gap:8px}
+#side{display:none}#bot.two #side{display:flex;flex-direction:column;gap:8px}#side .card{margin:0!important}
+@media (min-width:900px) and (min-height:620px){
+ html{scroll-snap-type:y proximity;scroll-padding-top:8px}
+ #ws{height:calc(100dvh - 16px);gap:6px;scroll-snap-align:start}
+ #ws .card{padding:8px 10px}#ws h2{margin:0 0 4px;font-size:1rem}
+ #ws .grid{flex:1;min-height:0;gap:8px;grid-template-rows:minmax(0,1fr)}
+ #ws .grid>.card{display:flex;flex-direction:column;min-height:0}
+ #ws .grid svg,#ws .grid canvas{flex:1 1 0;min-height:0;max-width:none;width:100%;height:auto;object-fit:contain}
+ #bot{max-height:34vh;min-height:0}#bot.two{grid-template-columns:3fr 2fr}
+ #tcard,#side{overflow:auto;min-height:0}
+ #ws .msg{min-height:0}
+ button{min-height:36px;padding:6px 11px}
+}
+h1 .by{font-weight:400;font-size:.75em;color:var(--mu)}
+#anl{margin-bottom:12px}
+@media (min-width:900px) and (min-height:560px){
+ html,body{height:100%;overflow:hidden}
+ body{display:flex;flex-direction:column;padding:8px 10px}
+ h1{font-size:1.2rem;margin:0 0 6px;flex:none}
+ #app{flex:1;min-height:0;display:grid;grid-template-columns:clamp(220px,21vw,300px) minmax(0,1fr);gap:8px}
+ #anl{margin:0;overflow:auto;font-size:.84rem;line-height:1.35;padding:8px 10px}
+ #anl h2{font-size:1rem}
+ ul.dash li{margin:3px 0}
+ #ws{height:auto!important;min-height:0;gap:6px}
+ #ws .msg{min-height:0}
+ #bot{max-height:32vh}
+ #ws table{font-size:.85rem}#ws th,#ws td{padding:3px 5px}
+ #ws input[type=number],#ws select{min-height:32px;padding:3px 6px}
+ #stat{padding:6px 10px!important;font-size:.9rem}
+ #ws .bar{gap:5px;padding:6px 8px!important}
+ #ws .bar button{font-size:.88rem;padding:4px 9px;min-height:32px}
+ #ws .grid svg,#ws .grid canvas{width:100%!important;height:100%!important;flex:1 1 0;min-height:0}
+ #ws th{font-size:.78rem;line-height:1.15}
+ #side{font-size:.88rem}#side .guess{font-size:.95rem!important;gap:6px}
+ #side input[type=number]{width:3.8em!important}
+ #ws td{white-space:nowrap;padding:2px 5px}
+ #probes button{min-height:28px;padding:2px 9px;font-size:.88rem}
+ #stat .info{margin:0}
+}
+@media (min-width:900px) and (min-height:560px) and (max-height:800px){#anl{font-size:.78rem;line-height:1.3}ul.dash li{margin:2px 0}}
+ul.dash{list-style:none;margin:6px 0 0;padding:0}ul.dash li{padding-left:1.2em;text-indent:-1.2em;margin:4px 0}ul.dash li::before{content:"– "}
+</style></head><body>
+<h1>Der Eudiometer-Versuch <span class="by">– erstellt von Markus Seitz</span></h1>
+<div id="app">
+<div class="card" id="anl"><h2>Anleitung</h2><ul class="dash">
+<li>Klicke auf „Wasser aufziehen“. Das Wasser steigt im Schlauch bis zur 0-mL-Marke.</li>
+<li>Gib mit „+1 mL Wasserstoff“ und „+1 mL Sauerstoff“ Gase in den Schlauch. Die Mengen wählst du selbst, zusammen höchstens 12 mL. Mit „−1 mL“ nimmst du eine Zugabe zurück.</li>
+<li>Trage in die Tabelle unten deine Vermutung ein: Wie groß ist das Restvolumen und welches Gas ist es?</li>
+<li>Klicke auf „Zünden“. Das geht erst, wenn beide Felder ausgefüllt sind.</li>
+<li>Beobachte gleichzeitig das Realexperiment (links) und die Teilchenebene (rechts).</li>
+<li>Lies Restvolumen und Gasart in der Tabelle ab und vergleiche sie mit deiner Vermutung (✓ oder ✗). Mit „Restgas untersuchen“ kannst du das Gas nachweisen.</li>
+<li>Klicke auf „Neuer Versuch“ und wiederhole den Versuch mit einer anderen Mischung. Führe insgesamt vier Messungen durch. Die Mengen sind nicht vorgegeben: Wähle sie so, dass du das Verhältnis herausfinden kannst.</li>
+<li>Nach vier Messungen trägst du in der Auswertung das Volumenverhältnis ein, in dem Wasserstoff und Sauerstoff reagieren. Danach stellst du die Reaktionsgleichung auf.</li></ul></div>
+<main id="ws">
+<div class="card bar">
+ <button id="bw" class="go">Wasser aufziehen</button>
+ <button id="hp" class="bh">+1 mL Wasserstoff</button><button id="hm">−1 mL</button>
+ <button id="op" class="bo">+1 mL Sauerstoff</button><button id="om">−1 mL</button>
+ <button id="fi" class="go">Zünden</button>
+ <button id="rs">Neuer Versuch</button><button id="tc">Tabelle löschen</button>
+</div>
+<div class="card" id="stat">
+ <div class="guess" id="hint"></div>
+ <div class="info" id="vol"></div><div class="msg" id="msg"></div>
+ <div id="probes" hidden><b>Restgas untersuchen:</b> <button id="p1">Glimmspanprobe</button> <button id="p2">Knallgasprobe</button></div>
+</div>
+<div class="grid">
+ <div class="card"><h2>Realexperiment</h2><svg id="sv" viewBox="0 0 340 480" role="img" aria-label="Eudiometer-Apparatur"></svg></div>
+ <div class="card"><h2>Teilchenebene</h2><canvas id="cv" width="340" height="480"></canvas>
+  
+  <div id="cnt" hidden></div></div>
+</div>
+<div id="bot"><div class="card wrap" id="tcard"><h2>Messwerte</h2>
+<table><thead><tr><th>Nr.</th><th>Wasser&shy;stoff</th><th>Sauer&shy;stoff</th><th>Vermutung: Rest&shy;volumen</th><th>Vermutung: Gas</th><th>Rest&shy;volumen (Messung)</th><th>Gas (Messung)</th></tr></thead><tbody id="tb"></tbody>
+<tbody id="ta"><tr><td id="an">1</td><td class="h" id="ah">0 mL</td><td class="o" id="ao">0 mL</td>
+<td><input id="gv" type="number" min="0" max="12" step="0.5" placeholder="?" style="width:5.5em" aria-label="Vermutung Restvolumen in mL"> mL</td>
+<td><select id="gg" aria-label="Vermutung Art des Gases"><option value="">– wählen –</option><option value="none">kein Gas</option><option value="H2">Wasserstoff</option><option value="O2">Sauerstoff</option></select></td>
+<td>–</td><td>–</td></tr></tbody></table></div>
+<div id="side">
+<div class="card" id="ratio" hidden style="border:2px solid var(--ac)"><h2>Auswertung</h2>
+<p style="margin:4px 0"><b>Du hast vier Messungen durchgeführt.</b> Schau dir an, bei welchen Mischungen kein Gas übrig geblieben ist. In welchem Volumenverhältnis reagieren Wasserstoff und Sauerstoff miteinander?</p>
+<div class="guess" style="color:var(--tx)">V(Wasserstoff) : V(Sauerstoff) = <input id="ra" type="number" min="0" step="1" style="width:5em" aria-label="Anteil Wasserstoff"> : <input id="rb" type="number" min="0" step="1" style="width:5em" aria-label="Anteil Sauerstoff"> <button id="rc" class="go">Prüfen</button></div><div id="rm" class="msg"></div></div>
+<div class="card" id="eqc" hidden style="margin-top:12px;border:2px solid var(--ac)"><h2>Reaktionsgleichung</h2>
+<p style="margin:4px 0">Wasserstoff-Moleküle reagieren mit Sauerstoff-Molekülen zu Wasser-Molekülen. Stelle mit Hilfe des Volumenverhältnisses die Reaktionsgleichung auf. Trage vor jedem Molekül ein, wie viele Moleküle reagieren.</p>
+<div class="guess" style="color:var(--tx);font-size:1.1rem"><input id="e1" type="number" min="1" step="1" style="width:4.5em" aria-label="Anzahl Wasserstoff-Moleküle"> H₂ + <input id="e2" type="number" min="1" step="1" style="width:4.5em" aria-label="Anzahl Sauerstoff-Moleküle"> O₂ → <input id="e3" type="number" min="1" step="1" style="width:4.5em" aria-label="Anzahl Wasser-Moleküle"> H₂O <button id="ec" class="go">Prüfen</button></div><div id="em" class="msg"></div></div>
+
+</div></div>
+</main>
+</div>
+<script>
+// ===== Zentrale Konstanten =====
+const K={MAX:12,PPM:2,PX:24,Y0:70,TOPY:62,BOT:422,RH:7,RO:11,SPEED:5,V:60};
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const root=getComputedStyle(document.documentElement), cs=n=>root.getPropertyValue(n).trim();
+const DV0=11.25; // Ausgangshöhe des Wassers im Rohr (Wasserspiegel = Spiegel im Becherglas)
+const fmt=n=>String(+n.toFixed(2)).replace('.',',');
+let st={h:0,o:0,fired:false,done:false,water:false,dv:DV0,tv:DV0,rate:K.SPEED,delay:0,guess:null,res:null};
+let rows=[],P=[],bub=[],fx=[],flash=0,flashCol='255,255,255',shake=0,rt=-1,groups=[],drops=[];
+
+// ===== Apparatur (SVG) =====
+const sv=$('sv');
+let t='';
+t+=`<line x1="30" y1="40" x2="30" y2="468" stroke="var(--mu)" stroke-width="5"/><rect x="8" y="466" width="60" height="8" fill="var(--mu)"/>
+<line x1="30" y1="300" x2="100" y2="300" stroke="var(--mu)" stroke-width="5"/>
+<path d="M40 320V455H215V320" fill="none" stroke="var(--mu)" stroke-width="3"/><rect id="bk" x="41.5" y="340" width="172" height="114" fill="rgba(60,150,220,.3)"/>
+<rect id="tw" x="101" y="406" width="38" height="16" fill="rgba(60,150,220,.35)"/><rect id="tg" x="101" y="62" width="38" height="344" fill="rgba(150,150,160,.1)"/>
+<rect id="fl" x="101" y="62" width="38" height="100" fill="#fff" opacity="0"/>
+<g id="dr"></g><g id="bb"></g>`;
+for(let i=0;i<=K.MAX;i++){const y=K.Y0+i*K.PX;t+=`<line x1="${i%2?100:96}" y1="${y}" x2="108" y2="${y}" stroke="var(--tx)"/>`+(i%2==0?`<text x="92" y="${y+4}" text-anchor="end" font-size="11" fill="var(--tx)">${i}</text>`:'');}
+t+=`<text x="60" y="52" font-size="11" fill="var(--mu)">mL</text>
+<rect x="100" y="62" width="40" height="360" rx="4" fill="none" stroke="var(--mu)" stroke-width="3"/><rect x="97" y="50" width="46" height="12" rx="3" fill="var(--mu)"/>
+<line x1="112" y1="62" x2="112" y2="78" stroke="#999" stroke-width="2"/><line x1="128" y1="62" x2="128" y2="78" stroke="#999" stroke-width="2"/>
+<polygon id="sp" points="120,70 124,78 118,78 122,88 114,78 119,78" fill="#ffd21f" opacity="0"/>
+<rect x="143" y="52" width="60" height="10" fill="none" stroke="var(--mu)"/><line x1="203" y1="57" x2="232" y2="57" stroke="var(--mu)" stroke-width="3"/><text x="150" y="76" font-size="11" fill="var(--mu)">Spritze</text>
+<rect x="215" y="8" width="105" height="28" rx="5" fill="var(--card)" stroke="var(--mu)"/><text x="222" y="26" font-size="12" fill="var(--tx)">Piezo-Zünder</text>
+<path d="M112 50 C112 20 180 30 215 18" fill="none" stroke="var(--H)" stroke-width="2"/><path d="M128 50 C128 28 190 38 215 28" fill="none" stroke="var(--O)" stroke-width="2"/>
+<path d="M252 290C252 480 112 480 112 428" fill="none" stroke="var(--H)" stroke-width="3"/><path d="M302 290C302 484 128 484 128 428" fill="none" stroke="var(--O)" stroke-width="3"/>
+<rect x="235" y="300" width="34" height="140" rx="8" fill="#e12d2d"/><rect x="285" y="300" width="34" height="140" rx="8" fill="#2364d8"/>
+<rect x="245" y="286" width="14" height="14" fill="#888"/><rect x="295" y="286" width="14" height="14" fill="#888"/>
+<text transform="translate(258,430) rotate(-90)" font-size="12" fill="#fff">Wasserstoff</text><text transform="translate(308,430) rotate(-90)" font-size="12" fill="#fff">Sauerstoff</text>`;
+sv.innerHTML=t;
+
+// ===== Teilchen =====
+const BASE={H:[225,45,45],O:[35,100,215]}, RAD={H:K.RH,O:K.RO};
+const MOL={H2:[['H',-7,0],['H',7,0]],O2:[['O',-11,0],['O',11,0]],H2O:[['O',0,-5],['H',-13.4,5.4],['H',13.4,5.4]]};
+const R=(a,b)=>a+Math.random()*(b-a);
+const lvl=()=>K.Y0+st.dv*K.PX;
+function spawn(type,x,y){P.push({t:type,x:x??R(80,260),y:y??K.Y0+st.tv*K.PX-14,z:R(-40,40),vx:R(-K.V,K.V),vy:R(-K.V,0),vz:R(-30,30),a:R(0,6.28),b:R(0,6.28),w:R(-1.4,1.4),w2:R(-.5,.5)});}
+function addGas(g,d){
+ if(!st.water||st.fired)return;
+ const n=g=='H2'?st.h:st.o;
+ if(d>0){if(st.h+st.o>=K.MAX){say('Die Skala reicht nur bis '+K.MAX+' mL. Zünde jetzt oder nimm Gas zurück.');return;}
+  g=='H2'?st.h++:st.o++;st.tv=st.h+st.o;st.rate=K.SPEED;for(let i=0;i<K.PPM;i++)spawn(g);
+  for(let i=0;i<6;i++)bub.push({x:g=='H2'?112:128,y:K.BOT-i*14,vy:R(60,110),r:R(2,4),c:g=='H2'?'225,45,45':'35,100,215'});}
+ else{if(n<1)return;g=='H2'?st.h--:st.o--;st.tv=st.h+st.o;st.rate=K.SPEED;let c=0;
+  for(let i=P.length-1;i>=0&&c<K.PPM;i--)if(P[i].t==g){P.splice(i,1);c++;}}
+ say('');ui();}
+function fire(){
+ if(!st.water||st.fired||st.h+st.o<1||!guessOk())return;
+ st.fired=true;const nH=st.h*K.PPM,nO=st.o*K.PPM,g=Math.min(Math.floor(nH/2),nO);
+ const rH=st.h-2*g/K.PPM,rO=st.o-g/K.PPM;st.g=g;st.rH=rH;st.rO=rO;
+ st.res=rH>0?'H2':rO>0?'O2':'none';st.rest=+(rH+rO).toFixed(2);
+ st.tv=st.rest;st.rate=Math.abs(st.dv-st.tv)/1.6;st.delay=.35;
+ const Hs=P.filter(p=>p.t=='H2'),Os=P.filter(p=>p.t=='O2');groups=[];
+ for(let i=0;i<g;i++){const m=[Hs[2*i],Hs[2*i+1],Os[i]];const c={x:0,y:0,z:0};
+  m.forEach(p=>{c.x+=p.x/3;c.y+=p.y/3;c.z+=p.z/3;p.react=true;});m.forEach(p=>{p.tx=c.x;p.ty=c.y;p.tz=c.z;});groups.push(c);}
+ rt=0;flash=1;flashCol='255,230,120';shake=.4;$('sp').setAttribute('opacity','1');
+ const name=st.res=='H2'?'Wasserstoff':st.res=='O2'?'Sauerstoff':'kein Restgas';
+ const gn={none:'kein Gas',H2:'Wasserstoff',O2:'Sauerstoff'},gvn=parseFloat($('gv').value),gsel=$('gg').value;
+ st.okV=Math.abs(gvn-st.rest)<.001;st.okG=gsel==st.res;
+ nMeas++;rows.push({h:st.h,o:st.o,gv:fmt(gvn)+' mL '+(st.okV?'✓':'✗'),gg:gn[gsel]+(st.okG?' ✓':' ✗'),r:fmt(st.rest)+' mL',n:name});
+ if(rows.length>10)rows.shift();renderTable();ui();}
+function resolve(){
+ const out=[];groups.forEach(c=>{for(let i=0;i<2;i++)out.push({t:'H2O',fm:true,x:c.x+R(-10,10),y:c.y,z:c.z+R(-10,10),vx:R(-15,15),vy:20,vz:R(-10,10),a:R(0,6.28),b:R(0,.8),w:R(-1,1),w2:R(-.3,.3)});fx.push({x:c.x,y:c.y,t:0});});
+ P=P.filter(p=>!p.react).concat(out);groups=[];st.done=true;flash=.5;
+ if(st.g>0){const dr=[],ymax=Math.max(78,K.Y0+st.tv*K.PX-4);for(let i=0;i<14;i++)dr.push([R(103,137),R(66,ymax),R(1,2.2)]);drops=dr;
+  $('dr').innerHTML=dr.map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="${d[2]}" fill="rgba(120,190,240,.8)"/>`).join('');}
+ const uh=2*st.g/K.PPM,uo=st.g/K.PPM;
+ let m=st.g?`Bei der Zündung ist flüssiges Wasser entstanden. `:'Es ist nur ein Gas im Rohr, daher findet keine Reaktion statt. ';
+ m+=st.res=='none'?'Es bleibt kein Restvolumen.':`Restvolumen: ${fmt(st.rest)} mL ${st.res=='H2'?'Wasserstoff':'Sauerstoff'}.`;
+ m+=st.okV&&st.okG?' ✓ Deine Vermutungen waren richtig!':' ✗ Deine Vermutung stimmt nicht ganz. Vergleiche mit der Tabelle und überlege, warum.';
+ say(m);$('probes').hidden=st.res=='none';ui();
+ if(nMeas>=4){say(m+' Vier Messungen geschafft: Trage unten in der Auswertung das Volumenverhältnis von Wasserstoff und Sauerstoff ein.');showRatio();}}
+function probe(k){
+ if(k==1){flashCol='255,200,60';flash=st.res=='O2'?1:0;say(st.res=='O2'?'Glimmspanprobe: Der glimmende Span leuchtet hell auf, also ist das Restgas Sauerstoff.':'Glimmspanprobe: Der Span glimmt nur schwach weiter, es ist kein Sauerstoff.');}
+ else{flashCol='255,150,40';flash=st.res=='H2'?1:0;say(st.res=='H2'?'Knallgasprobe: Es gibt ein leises Knallen oder Pfeifen, also ist das Restgas Wasserstoff.':'Knallgasprobe: Es knallt nicht, es ist kein Wasserstoff.');}}
+function reset(){st.h=st.o=0;st.fired=st.done=false;st.tv=0;st.rate=K.SPEED;st.guess=null;st.res=null;P=P.filter(p=>p.t=='H2O');bub=[];fx=[];groups=[];drops=[];rt=-1;
+ $('dr').innerHTML='';$('probes').hidden=true;$('gv').value='';$('gg').value='';say('');ui();}
+const say=s=>$('msg').textContent=s;
+function renderTable(){$('tb').innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td class="h">${r.h} mL</td><td class="o">${r.o} mL</td><td>${r.gv}</td><td>${r.gg}</td><td>${r.r}</td><td class="${r.n=='Wasserstoff'?'h':r.n=='Sauerstoff'?'o':''}">${r.n}</td></tr>`).join(''):'';}
+function ui(){
+ $('vol').textContent=`Wasserstoff: ${st.h} mL | Sauerstoff: ${st.o} mL | Gesamt: ${st.h+st.o} mL`;
+ const can=st.water&&!st.fired;
+ $('bw').disabled=st.water;$('hp').disabled=$('op').disabled=!can;$('hm').disabled=!can||st.h<1;$('om').disabled=!can||st.o<1;
+ $('fi').disabled=!can||st.h+st.o<1||!guessOk();$('rs').disabled=!st.fired||!st.done;
+ $('ah').textContent=st.h+' mL';$('ao').textContent=st.o+' mL';$('an').textContent=rows.length+1;$('ta').hidden=st.fired;
+ $('hint').textContent=!st.water?'Zuerst Wasser aufziehen.':st.fired?'':guessOk()?'Vermutung eingetragen: du kannst zünden.':'Trage in der Tabelle unten deine Vermutung zum Restvolumen und zur Art des Gases ein. Erst dann kannst du zünden.';
+ $('cnt').textContent=st.fired?(st.done?`${st.g*2} H₂ + ${st.g} O₂ → ${st.g*2} H₂O reagiert; übrig: ${P.filter(p=>p.t=='H2').length} H₂, ${P.filter(p=>p.t=='O2').length} O₂`:'Reaktion läuft …'):`${st.h*K.PPM} H₂-Moleküle, ${st.o*K.PPM} O₂-Moleküle (je mL ${K.PPM} Teilchen)`;}
+$('bw').onclick=()=>{st.water=true;st.tv=0;st.rate=K.SPEED;say('Wasser wird mit der Spritze in den Schlauch gezogen …');setTimeout(()=>say(''),1800);ui();};
+$('hp').onclick=()=>addGas('H2',1);$('hm').onclick=()=>addGas('H2',-1);
+$('op').onclick=()=>addGas('O2',1);$('om').onclick=()=>addGas('O2',-1);
+$('fi').onclick=fire;$('rs').onclick=reset;$('tc').onclick=()=>{rows=[];nMeas=0;eqTry=0;$('ratio').hidden=true;$('eqc').hidden=true;$('bot').classList.remove('two');$('ra').value=$('rb').value=$('e1').value=$('e2').value=$('e3').value='';$('rm').textContent=$('em').textContent='';renderTable();ui();};
+$('p1').onclick=()=>probe(1);$('p2').onclick=()=>probe(2);
+function guessOk(){const v=parseFloat($('gv').value);return v>=0&&v<=K.MAX&&$('gg').value!=='';}
+['gv','gg'].forEach(i=>{$(i).oninput=$(i).onchange=ui;});
+let nMeas=0,eqTry=0;
+function showEq(){const e=$('eqc');if(e.hidden){e.hidden=false;setTimeout(()=>e.scrollIntoView({behavior:'smooth',block:'center'}),500);}}
+$('ec').onclick=()=>{const a=parseInt($('e1').value),b=parseInt($('e2').value),z=parseInt($('e3').value),m=$('em');
+ if(!(a>0&&b>0&&z>0)){m.textContent='Trage vor jedes Molekül eine ganze Zahl größer als 0 ein.';return;}
+ eqTry++;
+ if(a===2&&b===1&&z===2){m.textContent='✓ Richtig! 2 H₂ + O₂ → 2 H₂O. Zwei Wasserstoff-Moleküle reagieren mit einem Sauerstoff-Molekül zu zwei Wasser-Molekülen. Das passt zum Volumenverhältnis 2 : 1 und zur Teilchenebene.';return;}
+ const hOk=2*a===2*z,oOk=2*b===z;let t='✗ ';
+ if(hOk&&oOk)t+='Die Gleichung ist ausgeglichen, aber verwende die kleinstmöglichen ganzen Zahlen.';
+ else{if(!hOk)t+=`Wasserstoffatome: links ${2*a}, rechts ${2*z}. `;if(!oOk)t+=`Sauerstoffatome: links ${2*b}, rechts ${z}. `;t+='Auf beiden Seiten muss gleich viel stehen. Denke auch an das Volumenverhältnis.';}
+ if(eqTry>=2){t+=' Korrektur: 2 H₂ + O₂ → 2 H₂O.';$('e1').value=2;$('e2').value=1;$('e3').value=2;}
+ m.textContent=t;};
+function showRatio(){const r=$('ratio');if(r.hidden){r.hidden=false;$('bot').classList.add('two');setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'center'}),500);}}
+$('rc').onclick=()=>{const a=parseFloat($('ra').value),b=parseFloat($('rb').value),m=$('rm');
+ if(!(a>0&&b>0)){m.textContent='Trage in beide Felder eine Zahl größer als 0 ein.';return;}
+ const q=a/b;if(Math.abs(q-2)<1e-9)showEq();
+ m.textContent=Math.abs(q-2)<1e-9?'✓ Richtig! Wasserstoff und Sauerstoff reagieren im Volumenverhältnis 2 : 1. Stelle jetzt unten die Reaktionsgleichung auf.':Math.abs(q-.5)<1e-9?'Fast: Prüfe die Reihenfolge. Zuerst steht der Wasserstoff, dann der Sauerstoff.':'✗ Das passt noch nicht. Schau dir die Messungen an, bei denen kein Restgas übrig blieb, und vergleiche die Ausgangsvolumina.';};
+
+// ===== Simulation =====
+// Bester von 10 Kandidaten: der Ort mit dem größten Abstand zu anderen Wassermolekülen (füllt Lücken)
+function newWaterOld(L){
+ const W=P.filter(p=>p.t=='H2O'&&!p.react);let best=null,bs=-1;
+ for(let k=0;k<10;k++){const x=R(66,274),y=R(Math.min(L+6,K.BOT-16),K.BOT-16);let m=1e9;
+  for(const p of W){const d=Math.hypot(p.x-x,p.y-y);if(d<m)m=d;}
+  if(m>bs){bs=m;best={x,y};}}
+ return {t:'H2O',x:best.x,y:best.y,z:R(-40,40),vx:R(-15,15),vy:R(-15,15),vz:R(-10,10),a:R(0,6.28),b:R(0,.8),w:R(-1,1),w2:R(-.3,.3)};}
+// Wasser im Rohr: Anzahl der Moleküle folgt der Größe der Wasserfläche (Wasser aufziehen, Gas zugeben, Reaktion)
+function syncWaterOld(){
+ const L=lvl(),want=Math.round(244*Math.max(0,K.BOT-L)/540),fm=P.filter(p=>p.fm).length;
+ let have=P.filter(p=>p.t=='H2O'&&!p.fm).length;const need=want-fm;
+ while(have<need){P.push(newWater(L));have++;}
+ for(let i=P.length-1;i>=0&&have>need;i--){const p=P[i];if(p.t=='H2O'&&!p.fm&&p.y<L+10){P.splice(i,1);have--;}}
+ for(let i=P.length-1;i>=0&&have>need;i--){const p=P[i];if(p.t=='H2O'&&!p.fm){P.splice(i,1);have--;}}
+}
+// Wasser im Rohr: gleichmäßiges Gitter aus Plätzen, jeder Platz unter dem Wasserspiegel ist mit einem H2O-Molekül besetzt (keine Lücken)
+const CELLS=[];for(let r=0;;r++){const y=K.BOT-14-r*21;if(y<K.Y0)break;for(let i=0;i<8;i++){const x=66+i*27+(r%2)*13;if(x<=276)CELLS.push({x,y,p:null});}}
+function newWater(h){return {t:'H2O',cell:h,x:h.x,y:h.y,zb:R(-35,35),z:R(-35,35),ph:R(0,6.28),ph2:R(0,6.28),vx:0,vy:0,vz:0,a:R(0,6.28),b:R(0,.8),w:R(-1,1),w2:R(-.3,.3),age:0};}
+function syncWater(){const L=lvl();for(const h of CELLS){if(h.y>=L+9){if(!h.p){h.p=newWater(h);P.push(h.p);}}else if(h.p){const i=P.indexOf(h.p);if(i>=0)P.splice(i,1);h.p=null;}}}
+function update(dt){
+ if(st.delay>0)st.delay-=dt;else{const d=st.tv-st.dv,s=st.rate*dt;st.dv=Math.abs(d)<=s?st.tv:st.dv+Math.sign(d)*s;}
+ if(rt>=0){rt+=dt;if(rt>=1&&!st.done)resolve();}
+ syncWater();const L=lvl(),X0=48,X1=292;
+ for(const p of P){
+  p.a+=p.w*dt;p.b+=p.w2*dt;const r=p.t=='H2'?K.RH*2:K.RO*2;
+  if(p.fm&&!p.cell&&p.y>=L+4){let bc=null,bd=1e9;for(const h of CELLS){if(h.p&&h.p!==p&&h.y>=L+10){const d=Math.hypot(h.x-p.x,h.y-p.y);if(d<bd){bd=d;bc=h;}}}if(bc){const q=bc.p;P.splice(P.indexOf(q),1);bc.p=p;p.cell=bc;p.fm=false;p.ph=R(0,6.28);p.ph2=R(0,6.28);p.zb=Math.max(-35,Math.min(35,p.z));p.age=1;}}
+  if(p.cell){const h=p.cell,T=performance.now()/1000,k=Math.min(1,dt*8);p.x+=(h.x+4*Math.sin(T*.9+p.ph)-p.x)*k;p.y+=(h.y+3*Math.cos(T*1.1+p.ph2)-p.y)*k;p.z+=(p.zb+10*Math.sin(T*.5+p.ph)-p.z)*k;if(p.age<1)p.age=Math.min(1,p.age+dt*2.5);continue;}
+  if(p.react){const k=Math.min(1,dt*3.2);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;p.z+=(p.tz-p.z)*k;continue;}
+  if(p.t=='H2O'){
+   if(p.y<L-4){p.vy+=320*dt;}else{p.vx+=R(-40,40)*dt;p.vy+=R(-40,40)*dt-0;p.vx*=.97;p.vy*=.9;p.vz*=.97;}
+   if(p.y>=L-4){p.vx=Math.max(-25,Math.min(25,p.vx));p.vy=Math.max(-25,Math.min(25,p.vy));}
+   p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+   const lo=p.y>=L-4?L+12:K.TOPY+12;if(p.y<lo&&p.vy<0)p.vy=Math.abs(p.vy);
+   if(p.y>K.BOT-14){p.y=K.BOT-14;p.vy=-Math.abs(p.vy);}
+  }else{
+   p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+   const top=K.TOPY+r*.6,bot=L-r*.6;
+   if(p.y<top){p.y=top;p.vy=Math.abs(p.vy);}
+   if(p.y>bot){p.y=Math.max(top,bot);p.vy=-Math.abs(p.vy);}
+   {const s=Math.hypot(p.vx,p.vy,p.vz)||1,v0=p.t=='H2'?65:45,f=1+(v0/s-1)*Math.min(1,dt*3);p.vx*=f;p.vy*=f;p.vz*=f;}
+  }
+  if(p.x<X0+14){p.x=X0+14;p.vx=Math.abs(p.vx);}if(p.x>X1-14){p.x=X1-14;p.vx=-Math.abs(p.vx);}
+  if(p.z<-45){p.z=-45;p.vz=Math.abs(p.vz);}if(p.z>45){p.z=45;p.vz=-Math.abs(p.vz);}
+ }
+ {const W=[];
+  for(let i=0;i<W.length;i++)for(let j=i+1;j<W.length;j++){const a=W[i],b=W[j],dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z,d=Math.hypot(dx,dy,dz*.35);
+   if(d<30&&d>.01){const f=(30-d)*.5*Math.min(1,dt*6)/d;a.x+=dx*f;a.y+=dy*f;a.z+=dz*f*.35;b.x-=dx*f;b.y-=dy*f;b.z-=dz*f*.35;}}W.forEach(p=>{p.y=Math.max(p.y,L+6);p.x=Math.max(X0+14,Math.min(X1-14,p.x));});}
+ fx.forEach(f=>f.t+=dt);fx=fx.filter(f=>f.t<.6);
+ bub.forEach(b=>{b.y-=b.vy*dt;});bub=bub.filter(b=>b.y>L+2);
+ if(flash>0)flash=Math.max(0,flash-dt*2.2);if(shake>0)shake-=dt;
+ if(flash<=0&&st.fired)$('sp').setAttribute('opacity','0');
+}
+function renderLeft(){
+ const L=lvl(),sh=shake>0?R(-1.5,1.5):0;
+ const tg=$('tg'),tw=$('tw'),fl=$('fl');
+ tg.setAttribute('height',Math.max(0,L-62));tw.setAttribute('y',L);tw.setAttribute('height',Math.max(0,K.BOT-L));
+ let hh=st.fired?st.rH:st.h,oo=st.fired?st.rO:st.o,T=hh+oo;
+ tg.setAttribute('fill',T>0?`rgba(${Math.round((225*hh+35*oo)/T)},${Math.round((45*hh+100*oo)/T)},${Math.round((45*hh+215*oo)/T)},.22)`:'rgba(150,150,160,.1)');
+ fl.setAttribute('height',Math.max(0,L-62));fl.setAttribute('fill',`rgb(${flashCol})`);fl.setAttribute('opacity',flash*.85);
+ const by=340+(DV0-st.dv)*K.PX*38/173; // Becherglas-Spiegel folgt dem Wasservolumen im Rohr
+ $('bk').setAttribute('y',by);$('bk').setAttribute('height',455-by);
+ sv.style.transform=`translateX(${sh}px)`;
+ $('bb').innerHTML=bub.map(b=>`<circle cx="${b.x+Math.sin(b.y*.2)*2}" cy="${b.y}" r="${b.r}" fill="rgba(${b.c},.55)"/>`).join('');
+}
+const cv=$('cv'),c=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);
+cv.width=340*dpr;cv.height=480*dpr;
+const tint=(b,f,w)=>`rgb(${b.map(v=>Math.round(Math.min(255,v*f+(255-v*f)*w))).join(',')})`;
+function sphere(x,y,r,b,f){
+ c.fillStyle='rgba(0,0,0,.16)';c.beginPath();c.ellipse(x+r*.3,y+r*.4,r,r*.85,0,0,7);c.fill();
+ const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);
+ g.addColorStop(0,tint(b,f,.75));g.addColorStop(.45,tint(b,f,0));g.addColorStop(1,tint(b,f*.5,0));
+ c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+// Legende: einzelne Moleküle im gleichen Stil wie in der Simulation
+function mol(type,x,y,a,b){const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),at=[];
+ for(const [e,dx,dy] of MOL[type]){const x1=dx*ca,z1=-dx*sa,x2=x1*cb-dy*sb,y2=x1*sb+dy*cb;at.push({x:x+x2,y:y+y2,z:z1,e});}
+ at.sort((p,q)=>p.z-q.z);for(const t of at)sphere(t.x,t.y,RAD[t.e],BASE[t.e],.95);}
+function drawRight(){
+ c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,340,480);
+ const L=lvl(),mu=cs('--mu'),tx=cs('--tx');
+ c.fillStyle='rgba(150,150,160,.08)';c.fillRect(40,K.TOPY,260,L-K.TOPY);
+ 
+ c.strokeStyle=mu;c.lineWidth=3;c.beginPath();c.moveTo(40,K.TOPY);c.lineTo(40,K.BOT);c.moveTo(300,K.TOPY);c.lineTo(300,K.BOT);c.moveTo(36,K.TOPY);c.lineTo(304,K.TOPY);c.stroke();
+ c.strokeStyle=tx;c.lineWidth=1;c.fillStyle=tx;c.font='11px sans-serif';
+ for(let i=0;i<=K.MAX;i++){const y=K.Y0+i*K.PX;c.beginPath();c.moveTo(300,y);c.lineTo(i%2?306:310,y);c.stroke();if(i%2==0)c.fillText(i,314,y+4);}
+ c.fillStyle=mu;c.fillText('mL',314,K.TOPY-2);
+ const at=[];
+ for(const p of P){
+  let k=1;if(p.react&&rt>.5)k=1+Math.min(1,(rt-.5)/.4)*1.1;const g=p.age===undefined?1:Math.max(.05,p.age);k*=g;
+  const ca=Math.cos(p.a),sa=Math.sin(p.a),cb=Math.cos(p.b),sb=Math.sin(p.b);
+  for(const [e,dx,dy] of MOL[p.t]){
+   const dz=p.t=='H2O'?0:0,x1=dx*k*ca+dz*sa,z1=-dx*k*sa+dz*ca,dy2=dy*k;
+   // bei H2O auch Tiefe nutzen: Drehung um Y wirkt auf x/z, Kippung um Z auf x/y
+   const x2=x1*cb-dy2*sb,y2=x1*sb+dy2*cb,z=p.z+z1;
+   at.push({x:p.x+x2,y:p.y+y2,z,e,g});}
+ }
+ at.sort((a,b)=>a.z-b.z);
+ for(const a of at){const s=1+a.z/420,f=Math.max(.7,Math.min(1.05,.88+a.z/300));sphere(a.x,a.y,RAD[a.e]*s*a.g,BASE[a.e],f);}
+ for(const f of fx){c.strokeStyle=`rgba(255,200,60,${1-f.t/.6})`;c.lineWidth=3;c.beginPath();c.arc(f.x,f.y,8+f.t*90,0,7);c.stroke();}
+ c.strokeStyle=mu;c.setLineDash([6,5]);c.lineWidth=1.5;c.beginPath();c.moveTo(40,L);c.lineTo(300,L);c.stroke();c.setLineDash([]);
+ c.fillStyle=tx;c.font='11px sans-serif';c.textAlign='center';
+ [['H2',62,'Wasserstoffmolekül'],['O2',170,'Sauerstoffmolekül'],['H2O',278,'Wassermolekül']].forEach(([t,x,l])=>{mol(t,x,448,.45,0);c.fillText(l,x,474);});
+ c.textAlign='left';
+ if(flash>0){c.fillStyle=`rgba(${flashCol},${flash*.6})`;c.fillRect(40,K.TOPY,260,Math.max(0,L-K.TOPY));}
+}
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);renderLeft();drawRight();requestAnimationFrame(loop);}
+renderTable();ui();requestAnimationFrame(loop);
+</script></body></html>
